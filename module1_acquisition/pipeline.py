@@ -9,7 +9,7 @@ from .plots import create_overview
 
 def run_pipeline(cfg: Config):
     os.makedirs(cfg.output_dir, exist_ok=True)
-    ecg, vitals, mask, meta = load_signals(cfg)
+  S  ecg, vitals, mask, meta = load_signals(cfg)
     # Save raw source data before interpolation/normalization.
     raw_vitals = np.repeat(vitals, cfg.fs, axis=0)[:len(ecg)]
     raw_df = pd.DataFrame(np.column_stack([raw_vitals, ecg]), columns=FEATURE_NAMES)
