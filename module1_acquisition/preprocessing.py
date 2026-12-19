@@ -46,3 +46,33 @@ def make_windows(features, mask, cfg: Config):
     windows = np.stack([features[s:s + window] for s in starts])
     labels = np.array([bool(np.any(mask[s:s + window])) for s in starts], dtype=bool)
     return windows, labels, starts
+
+def split_train_test(features, mask, cfg: Config, train_ratio=0.70):
+    """Chronological 70:30 split before window generation."""
+
+    split_index = int(len(features) * train_ratio)
+
+    # Training data: first 70%
+    train_features = features[:split_index]
+    train_mask = mask[:split_index]
+
+    # Testing data: remaining 30%
+    test_features = features[split_index:]
+    test_mask = mask[split_index:]
+
+    # Generate windows independently to avoid overlap across sets
+    train_windows, train_labels, train_starts = make_windows(
+        train_features, train_mask, cfg
+    )
+
+    test_windows, test_labels, test_starts = make_windows(
+        test_features, test_mask, cfg
+    )
+
+    # Convert test-relative positions to original recording positions
+    test_starts = test_starts + split_index
+
+    return (
+        train_windows, train_labels, train_starts,
+        test_windows, test_labels, test_starts
+    )
